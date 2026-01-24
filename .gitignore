@@ -1,7 +1,3 @@
-.venv
-data/processed
 target
 *.ipynb_checkpoints
 *.pyc
-models
-inference/output
