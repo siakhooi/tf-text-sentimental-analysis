@@ -1,31 +1,23 @@
-venv:
-	python3 -m venv .venv
-install:
-	. .venv/bin/activate && pip install -r requirements.txt
-
-setup: venv install
-
-clean-all: clean
-	rm -rf .venv
-clean-model:
-	rm -rf models
-clean:
-	rm -rf data/processed target
-prepare:
-	mkdir -p target
-	rm -rf data/processed
-	. .venv/bin/activate && cd notebooks && papermill 01_data_preparation.ipynb ../target/01_data_preparation_output.ipynb
+info:
+clean-prepare:
+	rm -rf target/prepared
+prepare-pandas:
+	cd notebooks && papermill 01_data_preparation_pandas.ipynb ../target/notebooks/01_data_preparation_pandas.ipynb
 prepare-spark:
-	mkdir -p target
-	. .venv/bin/activate && cd notebooks && papermill 01_data_preparation-spark.ipynb ../target/01_data_preparation-spark_output.ipynb
-train:
-	mkdir -p target
-	rm -rf models
-	. .venv/bin/activate && cd notebooks && papermill 02_model_fitting_tensorflow_keras.ipynb ../target/02_model_fitting_tensorflow_keras_output.ipynb
-prediction:
-	mkdir -p target
-	rm -rf inference/output
-	. .venv/bin/activate && cd notebooks && papermill 03_model_prediction.ipynb ../target/03_model_prediction_output.ipynb
+	cd notebooks && papermill 01_data_preparation_spark.ipynb ../target/notebooks/01_data_preparation_spark.ipynb
 
+clean-model:
+	rm -rf target/models
+train-keras:
+	cd notebooks && papermill 02_model_training_keras.ipynb ../target/notebooks/02_model_training_keras.ipynb
 
-tf-fit: clean clean-model prepare train prediction
+clean-inference:
+	rm -rf target/inference
+inference-keras:
+	cd notebooks && papermill 03_inference_keras.ipynb ../target/notebooks/03_inference_keras.ipynb
+
+all-keras: clean-prepare prepare-pandas train-keras inference-keras
+clean-all:
+	rm -rf target
+	mkdir -p target/notebooks
+.PHONY: target
